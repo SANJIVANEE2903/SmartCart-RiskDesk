@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartCart RiskDesk — Transaction Risk Monitoring</title>
+    <meta
+      name="description"
+      content="Transaction Risk Monitoring dashboard for the SmartCart Technologies operations and review team."
+    />
+    <meta property="og:title" content="SmartCart RiskDesk — Transaction Risk Monitoring" />
+    <meta
+      property="og:description"
+      content="Transaction Risk Monitoring dashboard for the SmartCart Technologies operations and review team."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div id="app-shell" class="app-shell">
+      <!-- Mobile sidebar backdrop -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+      <!-- Dark Left Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <rect width="28" height="28" rx="7" fill="#E8590C" />
+              <path
+                d="M8 9.5H10.2L11.8 17.5H19.4L21 11.5H11"
+                stroke="#FFFFFF"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="12.5" cy="20.5" r="1.4" fill="#FFFFFF" />
+              <circle cx="18.5" cy="20.5" r="1.4" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">SmartCart</span>
+            <span class="brand-product">RiskDesk</span>
+          </div>
+          <button
+            id="sidebar-close-btn"
+            type="button"
+            class="icon-btn sidebar-close-btn"
+            aria-label="Close navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Dashboard sections">
+          <button type="button" class="nav-item is-active" data-view="overview" aria-current="page">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1.5" />
+              <rect x="14" y="3" width="7" height="5" rx="1.5" />
+              <rect x="14" y="12" width="7" height="9" rx="1.5" />
+              <rect x="3" y="16" width="7" height="5" rx="1.5" />
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="transactions">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+            <span>Transactions</span>
+            <span id="nav-count-transactions" class="nav-count mono">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="review-queue">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <span>Review Queue</span>
+            <span id="nav-count-high" class="nav-count nav-count-high mono">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="rejected">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M15 9l-6 6M9 9l6 6" />
+            </svg>
+            <span>Rejected Records</span>
+            <span id="nav-count-rejected" class="nav-count mono">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="import">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Import</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="rule-card">
+            <p class="rule-card-title">Scoring Rules (0–5)</p>
+            <ul class="rule-list">
+              <li><span>Amount ≥ ₹10,000</span><span class="mono">+2</span></li>
+              <li><span>Failed logins ≥ 3</span><span class="mono">+2</span></li>
+              <li><span>New device</span><span class="mono">+1</span></li>
+            </ul>
+            <p class="rule-note">0–1 Low · 2–3 Medium · 4–5 High (Needs review)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-column">
+        <!-- Top Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              id="sidebar-open-btn"
+              type="button"
+              class="icon-btn mobile-menu-btn"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              </svg>
+            </button>
+            <div class="search-wrap" role="search">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <label for="global-search" class="sr-only">Search by Transaction ID</label>
+              <input
+                id="global-search"
+                type="search"
+                class="search-input"
+                placeholder="Search ID (e.g. TX103) — press /"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button
+                id="global-search-clear"
+                type="button"
+                class="search-clear-btn"
+                aria-label="Clear search"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <span class="processed-meta">
+              Last processed: <time id="last-processed-time" class="mono">—</time>
+            </span>
+
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              class="btn btn-ghost btn-icon-label"
+              aria-label="Toggle dark mode"
+              aria-pressed="false"
+            >
+              <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span id="theme-label">Dark</span>
+            </button>
+
+            <button id="topbar-export-btn" type="button" class="btn btn-primary">
+              Export Review Queue
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Workspace Content -->
+        <main id="main-content" class="main-content" tabindex="-1">
+          <!-- Search quick-result banner (shown when global search is active) -->
+          <section id="search-banner" class="search-banner" aria-live="polite" hidden></section>
+
+          <!-- VIEW: Overview -->
+          <section id="view-overview" class="view-section" aria-labelledby="overview-heading">
+            <div class="section-header">
+              <div>
+                <h1 id="overview-heading" class="page-title">Risk Monitoring Overview</h1>
+                <p class="page-subtitle">
+                  Automated signal scoring across valid transactions. High risk indicates manual review is needed.
+                </p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-load-sample-overview" type="button" class="btn btn-secondary">
+                  Load Sample Data
+                </button>
+                <button id="btn-clear-data-overview" type="button" class="btn btn-ghost">
+                  Clear / Reset
+                </button>
+                <button id="btn-export-full-overview" type="button" class="btn btn-secondary">
+                  Export Full Report CSV
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div id="kpi-grid" class="kpi-grid" aria-label="Summary metrics"></div>
+
+            <!-- Business Summary Card -->
+            <article id="business-summary-card" class="card" aria-labelledby="business-summary-title">
+              <div class="card-header">
+                <div>
+                  <h2 id="business-summary-title" class="card-title">Business Summary</h2>
+                  <p class="card-subtitle">At-a-glance audit totals across valid unique transactions</p>
+                </div>
+              </div>
+              <div id="business-summary-body" class="business-summary-body"></div>
+            </article>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+              <article class="card chart-card" aria-labelledby="risk-chart-title">
+                <div class="card-header">
+                  <div>
+                    <h2 id="risk-chart-title" class="card-title">Risk Level Distribution</h2>
+                    <p class="card-subtitle">Valid unique transactions by score tier</p>
+                  </div>
+                </div>
+                <div id="risk-chart-container" class="chart-body"></div>
+              </article>
+
+              <article class="card chart-card" aria-labelledby="status-chart-title">
+                <div class="card-header">
+                  <div>
+                    <h2 id="status-chart-title" class="card-title">Payment Status Breakdown</h2>
+                    <p class="card-subtitle">Status volume and INR value (independent of score)</p>
+                  </div>
+                </div>
+                <div id="status-chart-container" class="chart-body"></div>
+              </article>
+            </div>
+
+            <!-- High-Risk Review Queue Preview -->
+            <article class="card" aria-labelledby="overview-queue-title">
+              <div class="card-header">
+                <div>
+                  <h2 id="overview-queue-title" class="card-title">High-Risk Review Queue Preview</h2>
+                  <p class="card-subtitle">
+                    Transactions scoring 4–5, sorted by score descending then ID ascending.
+                  </p>
+                </div>
+                <div class="card-actions">
+                  <button id="btn-view-all-queue" type="button" class="btn btn-ghost">
+                    Open Full Queue
+                  </button>
+                </div>
+              </div>
+              <div id="overview-queue-container" class="table-wrap"></div>
+            </article>
+          </section>
+
+          <!-- VIEW: Transactions -->
+          <section id="view-transactions" class="view-section" aria-labelledby="transactions-heading" hidden>
+            <div class="section-header">
+              <div>
+                <h1 id="transactions-heading" class="page-title">All Valid Transactions</h1>
+                <p class="page-subtitle">
+                  Sort by any column, filter by risk or payment status, or click a row to inspect score breakdown.
+                </p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-export-full-tx" type="button" class="btn btn-secondary">
+                  Export Full Report CSV
+                </button>
+                <button id="btn-go-import-tx" type="button" class="btn btn-primary">
+                  Add or Upload Data
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="filter-bar">
+                <div class="filter-group">
+                  <label for="filter-risk" class="filter-label">Risk level</label>
+                  <select id="filter-risk" class="select-input">
+                    <option value="ALL">All levels</option>
+                    <option value="HIGH">High (4–5)</option>
+                    <option value="MEDIUM">Medium (2–3)</option>
+                    <option value="LOW">Low (0–1)</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label for="filter-status" class="filter-label">Payment status</label>
+                  <select id="filter-status" class="select-input">
+                    <option value="ALL">All statuses</option>
+                    <option value="SUCCESS">Success</option>
+                    <option value="FAILED">Failed</option>
+                    <option value="PENDING">Pending</option>
+                  </select>
+                </div>
+
+                <div class="filter-group filter-group-grow">
+                  <span id="tx-filter-summary" class="filter-summary mono" aria-live="polite"></span>
+                </div>
+
+                <button id="btn-reset-filters" type="button" class="btn btn-ghost" hidden>
+                  Reset filters
+                </button>
+              </div>
+
+              <div id="transactions-table-container" class="table-wrap"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: Review Queue -->
+          <section id="view-review-queue" class="view-section" aria-labelledby="queue-heading" hidden>
+            <div class="section-header">
+              <div>
+                <h1 id="queue-heading" class="page-title">High-Risk Review Queue</h1>
+                <p class="page-subtitle">
+                  Records rated HIGH (score 4–5) require manual verification by operations before settlement or dispatch.
+                </p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-export-queue-view" type="button" class="btn btn-primary">
+                  Export Review Queue CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div id="review-queue-table-container" class="table-wrap"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: Rejected Records -->
+          <section id="view-rejected" class="view-section" aria-labelledby="rejected-heading" hidden>
+            <div class="section-header">
+              <div>
+                <h1 id="rejected-heading" class="page-title">Rejected Records</h1>
+                <p class="page-subtitle">
+                  Invalid rows and duplicate transaction IDs excluded from summaries and risk queues.
+                </p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-go-import-rejected" type="button" class="btn btn-secondary">
+                  Upload Another CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div id="rejected-table-container" class="table-wrap"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: Import -->
+          <section id="view-import" class="view-section" aria-labelledby="import-heading" hidden>
+            <div class="section-header">
+              <div>
+                <h1 id="import-heading" class="page-title">Import &amp; Transaction Entry</h1>
+                <p class="page-subtitle">
+                  Upload a CSV batch, restore the sample dataset, or log a single transaction with live validation.
+                </p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-load-sample-import" type="button" class="btn btn-secondary">
+                  Load Sample Data
+                </button>
+                <button id="btn-clear-data-import" type="button" class="btn btn-ghost">
+                  Clear / Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="import-grid">
+              <!-- CSV Upload Card -->
+              <article class="card form-card" aria-labelledby="csv-upload-title">
+                <h2 id="csv-upload-title" class="card-title">Upload CSV Batch</h2>
+                <p class="card-subtitle">
+                  Expected columns: <span class="mono">id,amount,status,failed_logins,device</span> (optional header row).
+                </p>
+
+                <div class="import-mode-row">
+                  <label class="radio-option">
+                    <input type="radio" name="import-mode" value="replace" checked />
+                    <span>Replace current dataset</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="import-mode" value="append" />
+                    <span>Append to current dataset</span>
+                  </label>
+                </div>
+
+                <div
+                  id="csv-dropzone"
+                  class="dropzone"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Upload CSV file by clicking or dragging a file here"
+                >
+                  <input id="csv-file-input" type="file" accept=".csv,text/csv" class="sr-only" />
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <polyline points="9 15 12 12 15 15" />
+                  </svg>
+                  <p class="dropzone-title">Drop a CSV file here or click to browse</p>
+                  <p class="dropzone-hint">Runs 100% locally in your browser. Duplicate IDs keep the first valid row.</p>
+                </div>
+
+                <div class="csv-paste-block">
+                  <label for="csv-paste-input" class="field-label">Or paste CSV rows directly</label>
+                  <textarea
+                    id="csv-paste-input"
+                    class="textarea-input mono"
+                    rows="5"
+                    placeholder="TX201,15000,SUCCESS,3,NEW&#10;TX202,4500,PENDING,0,KNOWN"
+                  ></textarea>
+                  <div class="form-actions">
+                    <button id="btn-process-pasted-csv" type="button" class="btn btn-primary">
+                      Process Pasted CSV
+                    </button>
+                    <button id="btn-load-validation-demo" type="button" class="btn btn-secondary">
+                      Load Bad Sample CSV
+                    </button>
+                  </div>
+                </div>
+
+                <div id="import-feedback" class="feedback-banner" aria-live="polite" hidden></div>
+              </article>
+
+              <!-- Single Transaction Form Card -->
+              <article class="card form-card" aria-labelledby="single-tx-title">
+                <h2 id="single-tx-title" class="card-title">Add Single Transaction</h2>
+                <p class="card-subtitle">
+                  Validates fields and checks for duplicate transaction IDs against active records.
+                </p>
+
+                <form id="single-tx-form" class="tx-form" novalidate>
+                  <div class="field-row">
+                    <label for="tx-id" class="field-label">Transaction ID</label>
+                    <input
+                      id="tx-id"
+                      name="id"
+                      type="text"
+                      class="text-input mono"
+                      placeholder="e.g. TX109"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-row-2col">
+                    <div class="field-row">
+                      <label for="tx-amount" class="field-label">Amount (INR ₹)</label>
+                      <input
+                        id="tx-amount"
+                        name="amount"
+                        type="text"
+                        inputmode="decimal"
+                        class="text-input mono"
+                        placeholder="e.g. 12500"
+                        required
+                      />
+                    </div>
+
+                    <div class="field-row">
+                      <label for="tx-logins" class="field-label">Failed Logins</label>
+                      <input
+                        id="tx-logins"
+                        name="failedLogins"
+                        type="text"
+                        inputmode="numeric"
+                        class="text-input mono"
+                        placeholder="e.g. 0"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div class="field-row-2col">
+                    <div class="field-row">
+                      <label for="tx-status" class="field-label">Payment Status</label>
+                      <select id="tx-status" name="status" class="select-input">
+                        <option value="SUCCESS">SUCCESS</option>
+                        <option value="FAILED">FAILED</option>
+                        <option value="PENDING">PENDING</option>
+                      </select>
+                    </div>
+
+                    <div class="field-row">
+                      <label for="tx-device" class="field-label">Device</label>
+                      <select id="tx-device" name="device" class="select-input">
+                        <option value="KNOWN">KNOWN</option>
+                        <option value="NEW">NEW</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="single-tx-error" class="form-error" role="alert" hidden></div>
+                  <div id="single-tx-success" class="form-success" aria-live="polite" hidden></div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add Transaction</button>
+                    <button id="btn-clear-tx-form" type="reset" class="btn btn-ghost">Clear</button>
+                  </div>
+                </form>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Per-Row Detail Drawer -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside
+      id="detail-drawer"
+      class="detail-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      hidden
+    >
+      <div class="drawer-header">
+        <div>
+          <p class="drawer-kicker">Transaction Assessment</p>
+          <h2 id="drawer-title" class="drawer-title mono">—</h2>
+        </div>
+        <button id="drawer-close-btn" type="button" class="icon-btn" aria-label="Close transaction details">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
